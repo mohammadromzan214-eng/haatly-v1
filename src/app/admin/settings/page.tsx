@@ -5,6 +5,13 @@ import { Save } from "lucide-react";
 import { useAdminData, type AdminSettings } from "@/components/admin/AdminDataProvider";
 
 const FIELDS: { key: keyof AdminSettings; label: string; type?: string }[] = [
+    { key: "localDeliveryCharge", label: "Local Delivery Charge (Shariatpur)" },
+  { key: "dhakaDeliveryCharge", label: "Dhaka Delivery Charge" },
+  { key: "nationwideDeliveryCharge", label: "Nationwide Delivery Charge" },
+  { key: "freeShippingThreshold", label: "Free Shipping Threshold" },
+  { key: "maxCodOrders", label: "Maximum COD Orders" },
+  { key: "maxCodAmount", label: "Maximum COD Amount" },
+  { key: "verificationRewardValue", label: "Verification Reward Value" },
   { key: "storeName", label: "Store name" },
   { key: "phone", label: "Phone numbers" },
   { key: "whatsapp", label: "WhatsApp number" },

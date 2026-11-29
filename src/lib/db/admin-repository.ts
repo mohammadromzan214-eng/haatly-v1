@@ -95,18 +95,101 @@ export async function readAdminSnapshot(): Promise<AdminSnapshot> {
       image: row.image,
       active: row.active,
     })),
-    settings: {
+  settings: {
       storeName: typeof settingsValue?.storeName === "string" ? settingsValue.storeName : "TOQAEE",
+
       phone: typeof settingsValue?.phone === "string" ? settingsValue.phone : "",
       whatsapp: typeof settingsValue?.whatsapp === "string" ? settingsValue.whatsapp : "",
-      announcement: typeof settingsValue?.announcement === "string" ? settingsValue.announcement : "",
-      bkashNumber: typeof settingsValue?.bkashNumber === "string" ? settingsValue.bkashNumber : "",
-      nagadNumber: typeof settingsValue?.nagadNumber === "string" ? settingsValue.nagadNumber : "",
-      email: typeof settingsValue?.email === "string" ? settingsValue.email : "",
-      facebook: typeof settingsValue?.facebook === "string" ? settingsValue.facebook : "",
-      instagram: typeof settingsValue?.instagram === "string" ? settingsValue.instagram : "",
-      youtube: typeof settingsValue?.youtube === "string" ? settingsValue.youtube : "",
-      address: typeof settingsValue?.address === "string" ? settingsValue.address : "",
+
+      announcement:
+        typeof settingsValue?.announcement === "string"
+          ? settingsValue.announcement
+          : "",
+
+      bkashNumber:
+        typeof settingsValue?.bkashNumber === "string"
+          ? settingsValue.bkashNumber
+          : "",
+
+      nagadNumber:
+        typeof settingsValue?.nagadNumber === "string"
+          ? settingsValue.nagadNumber
+          : "",
+
+      email:
+        typeof settingsValue?.email === "string"
+          ? settingsValue.email
+          : "",
+
+      facebook:
+        typeof settingsValue?.facebook === "string"
+          ? settingsValue.facebook
+          : "",
+
+      instagram:
+        typeof settingsValue?.instagram === "string"
+          ? settingsValue.instagram
+          : "",
+
+      youtube:
+        typeof settingsValue?.youtube === "string"
+          ? settingsValue.youtube
+          : "",
+
+      address:
+        typeof settingsValue?.address === "string"
+          ? settingsValue.address
+          : "",
+
+      localDeliveryCharge:
+        typeof settingsValue?.localDeliveryCharge === "string"
+          ? settingsValue.localDeliveryCharge
+          : "50",
+
+      dhakaDeliveryCharge:
+        typeof settingsValue?.dhakaDeliveryCharge === "string"
+          ? settingsValue.dhakaDeliveryCharge
+          : "70",
+
+      nationwideDeliveryCharge:
+        typeof settingsValue?.nationwideDeliveryCharge === "string"
+          ? settingsValue.nationwideDeliveryCharge
+          : "130",
+
+      freeShippingThreshold:
+        typeof settingsValue?.freeShippingThreshold === "string"
+          ? settingsValue.freeShippingThreshold
+          : "4999",
+
+      enableCod:
+        typeof settingsValue?.enableCod === "boolean"
+          ? settingsValue.enableCod
+          : true,
+
+      maxCodOrders:
+        typeof settingsValue?.maxCodOrders === "string"
+          ? settingsValue.maxCodOrders
+          : "2",
+
+      maxCodAmount:
+        typeof settingsValue?.maxCodAmount === "string"
+          ? settingsValue.maxCodAmount
+          : "3000",
+
+      enableVerificationReward:
+        typeof settingsValue?.enableVerificationReward === "boolean"
+          ? settingsValue.enableVerificationReward
+          : true,
+
+      verificationRewardType:
+        settingsValue?.verificationRewardType === "percentage"
+          ? "percentage"
+          : "fixed",
+
+      verificationRewardValue:
+        typeof settingsValue?.verificationRewardValue === "string"
+          ? settingsValue.verificationRewardValue
+          : "100",
     },
     content: {
       about: content.about ?? "",

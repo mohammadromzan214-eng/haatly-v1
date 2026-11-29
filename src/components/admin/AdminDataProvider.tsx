@@ -34,6 +34,20 @@ export interface AdminSettings {
   instagram: string;
   youtube: string;
   address: string;
+
+  localDeliveryCharge: string;
+  dhakaDeliveryCharge: string;
+  nationwideDeliveryCharge: string;
+  freeShippingThreshold: string;
+
+  enableCod: boolean;
+  maxCodOrders: string;
+  maxCodAmount: string;
+
+  enableVerificationReward: boolean;
+  verificationRewardType: "fixed" | "percentage";
+  verificationRewardValue: string;
+
 }
 export type AdminContentKey = "about" | "contact" | "faq" | "privacy" | "returns" | "terms";
 export type AdminContent = Record<AdminContentKey, string>;
@@ -78,16 +92,33 @@ const initialBanners: AdminBanner[] = [
 ];
 const initialSettings: AdminSettings = {
   storeName: "TOQAEE",
-  phone: "01623315532",
+  phone: "09612-428759",
   whatsapp: "",
   announcement: "",
+
   bkashNumber: "",
   nagadNumber: "",
+
   email: "care@toqaee.com.bd",
+
   facebook: "",
   instagram: "",
   youtube: "",
-  address: "TOQAEE Fulfilment Centre, Tejgaon I/A, Dhaka",
+
+  address: "TOQAEE Fulfilment Centre, Shariatpur",
+
+  localDeliveryCharge: "50",
+  dhakaDeliveryCharge: "70",
+  nationwideDeliveryCharge: "130",
+  freeShippingThreshold: "4999",
+
+  enableCod: true,
+  maxCodOrders: "2",
+  maxCodAmount: "3000",
+
+  enableVerificationReward: true,
+  verificationRewardType: "fixed",
+  verificationRewardValue: "100",
 };
 const initialContent: AdminContent = {
   about: "TOQAEE is a Bangladeshi online bazaar bringing together own-stock essentials and curated partner sellers.",
