@@ -5,23 +5,30 @@ import { Save } from "lucide-react";
 import { useAdminData, type AdminSettings } from "@/components/admin/AdminDataProvider";
 
 const FIELDS: { key: keyof AdminSettings; label: string; type?: string }[] = [
-    { key: "localDeliveryCharge", label: "Local Delivery Charge (Shariatpur)" },
-  { key: "dhakaDeliveryCharge", label: "Dhaka Delivery Charge" },
-  { key: "nationwideDeliveryCharge", label: "Nationwide Delivery Charge" },
-  { key: "freeShippingThreshold", label: "Free Shipping Threshold" },
-  { key: "maxCodOrders", label: "Maximum COD Orders" },
-  { key: "maxCodAmount", label: "Maximum COD Amount" },
-  { key: "verificationRewardValue", label: "Verification Reward Value" },
   { key: "storeName", label: "Store name" },
   { key: "phone", label: "Phone numbers" },
   { key: "whatsapp", label: "WhatsApp number" },
+
   { key: "bkashNumber", label: "bKash mock payment number" },
   { key: "nagadNumber", label: "Nagad mock payment number" },
+
   { key: "email", label: "Email", type: "email" },
+
   { key: "facebook", label: "Facebook URL", type: "url" },
   { key: "instagram", label: "Instagram URL", type: "url" },
   { key: "youtube", label: "YouTube URL", type: "url" },
+
   { key: "address", label: "Business address" },
+
+  { key: "localDeliveryCharge", label: "Local Delivery Charge (Shariatpur)" },
+  { key: "dhakaDeliveryCharge", label: "Dhaka Delivery Charge" },
+  { key: "nationwideDeliveryCharge", label: "Nationwide Delivery Charge" },
+  { key: "freeShippingThreshold", label: "Free Shipping Threshold" },
+
+  { key: "maxCodOrders", label: "Maximum COD Orders" },
+  { key: "maxCodAmount", label: "Maximum COD Amount" },
+
+  { key: "verificationRewardValue", label: "Verification Reward Value" },
 ];
 
 export default function SettingsPage() {
@@ -40,7 +47,34 @@ export default function SettingsPage() {
           <textarea maxLength={240} value={draft.announcement} onChange={(e) => setDraft({ ...draft, announcement: e.target.value })} rows={2} placeholder="Optional announcement shown at the top of the storefront" className="mt-2 w-full resize-y rounded-xl border border-line bg-paper px-4 py-3 font-normal outline-none focus:border-ink" />
           <span className="mt-1 block text-xs font-normal text-muted">Up to 240 characters. Leave empty to hide it.</span>
         </label>
-        <p className="text-xs text-muted sm:col-span-2">bKash/Nagad are mock/manual only; no live payment gateway is connected. Orders using them remain pending until an admin verifies payment.</p>
+        <label className="flex items-center gap-3 text-sm font-semibold sm:col-span-2">
+  <input
+    type="checkbox"
+    checked={draft.enableCod}
+    onChange={(e) =>
+      setDraft({ ...draft, enableCod: e.target.checked })
+    }
+  />
+  Enable Cash on Delivery (COD)
+</label>
+
+<label className="flex items-center gap-3 text-sm font-semibold sm:col-span-2">
+  <input
+    type="checkbox"
+    checked={draft.enableVerificationReward}
+    onChange={(e) =>
+      setDraft({
+        ...draft,
+        enableVerificationReward: e.target.checked,
+      })
+    }
+  />
+  Enable Verification Reward
+</label>
+
+<p className="text-xs text-muted sm:col-span-2">
+  bKash/Nagad are mock/manual only...
+</p>
         <div className="flex items-center gap-4 sm:col-span-2"><button disabled={saving} className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-paper disabled:opacity-50"><Save className="size-4" />{saving ? "Saving…" : "Save settings"}</button>{saved && <span role="status" className="text-sm font-semibold text-forest">Saved to database.</span>}</div>
       </form>
     </div>
