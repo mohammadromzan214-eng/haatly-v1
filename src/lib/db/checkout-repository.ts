@@ -167,6 +167,17 @@ export async function createCheckoutOrder(input: CreateOrderInput, session: Cust
       INSERT INTO payments (id,order_code,provider,status,amount,currency)
       VALUES (${paymentId},${code},${input.paymentMethod},'pending',${total},'BDT')
     `;
+    if (
+  input.paymentMethod === "cod" &&
+  customer?.id
+) {
+  await tx`
+    UPDATE users
+    SET cod_orders_used = cod_orders_used + 1
+    WHERE id=${customer.id}
+      AND role='customer'
+  `;
+}
 
     const sellerTotals = new Map<string, { subtotal: number; commissionRate: number }>();
     for (const item of selected) {

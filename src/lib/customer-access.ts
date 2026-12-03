@@ -5,10 +5,32 @@ import { getCustomerSessionCookieName, verifyCustomerSessionClaims } from "@/lib
 import { getCustomerSessionState } from "@/lib/db/customer-repository";
 
 export type CustomerSessionCheck =
-  | { status: "authenticated"; customer: { id: string; name: string; email: string; phone: string } }
-  | { status: "unauthenticated" }
-  | { status: "unavailable" };
+  | {
+      status: "authenticated";
+      customer: {
+        id: string;
+        name: string;
+        email: string;
+        phone: string;
 
+        isVerified: boolean;
+
+        badgeType:
+          | "none"
+          | "verified"
+          | "trusted"
+          | "vip";
+
+        customCodOrderLimit: number | null;
+
+        customCodAmountLimit: number | null;
+
+        forceDeposit: boolean;
+
+        verificationRewardUsed: boolean;
+        codOrdersUsed: number;
+      };
+    }
 export async function verifyActiveCustomerSession(token: string | undefined) {
   const claims = await verifyCustomerSessionClaims(token);
   if (!claims) return null;
@@ -17,11 +39,29 @@ export async function verifyActiveCustomerSession(token: string | undefined) {
   if (!customer || !customer.active || customer.sessionVersion !== claims.sessionVersion) return null;
 
   return {
-    id: customer.id,
-    name: customer.name,
-    email: customer.email,
-    phone: customer.phone,
-  };
+  id: customer.id,
+  name: customer.name,
+  email: customer.email,
+  phone: customer.phone,
+
+  isVerified: customer.isVerified,
+
+  badgeType: customer.badgeType,
+
+  customCodOrderLimit:
+    customer.customCodOrderLimit,
+
+  customCodAmountLimit:
+    customer.customCodAmountLimit,
+
+  forceDeposit: customer.forceDeposit,
+
+  verificationRewardUsed:
+    customer.verificationRewardUsed,
+
+  codOrdersUsed:
+  customer.codOrdersUsed,
+};
 }
 
 export async function verifyActiveCustomerRequest(request: NextRequest): Promise<CustomerSessionCheck> {

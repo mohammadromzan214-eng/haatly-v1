@@ -3,6 +3,19 @@ export interface CustomerSession {
   name: string;
   email: string;
   phone: string;
+
+  isVerified: boolean;
+
+  badgeType: "none" | "verified" | "trusted" | "vip";
+
+  customCodOrderLimit: number | null;
+
+  customCodAmountLimit: number | null;
+
+  forceDeposit: boolean;
+
+  verificationRewardUsed: boolean;
+  codOrdersUsed: number;
 }
 
 export interface CustomerSessionClaims extends CustomerSession {

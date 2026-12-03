@@ -195,11 +195,32 @@ export function CheckoutForm({
       || (method === "bkash" && paymentNumbers.bkashNumber.trim())
       || (method === "nagad" && paymentNumbers.nagadNumber.trim())
   ));
-  const checkoutMethods = customer
-    ? configuredMethods
-    : configuredMethods.filter((method) => method === "cod");
-  const checkoutMethodKey = checkoutMethods.join(",");
+ const codLimit = customer?.customCodOrderLimit ?? 0;
 
+const codUsed = customer?.codOrdersUsed ?? 0;
+
+const codRemaining = Math.max(
+  0,
+  codLimit - codUsed
+);
+
+const codBlocked =
+  !!customer &&
+  (
+    customer.forceDeposit ||
+    !customer.isVerified ||
+    codRemaining <= 0
+  );
+
+const checkoutMethods = customer
+  ? configuredMethods.filter(
+      (method) =>
+        method !== "cod" || !codBlocked
+    )
+  : configuredMethods.filter(
+      (method) => method === "cod"
+    );
+const checkoutMethodKey = checkoutMethods.join(",");
   useEffect(() => {
     if (!paymentMethodsReady) return;
     setPaymentMethod((current) => checkoutMethods.includes(current) ? current : checkoutMethods[0] ?? "cod");
@@ -340,6 +361,27 @@ export function CheckoutForm({
 
         <section className="mt-5 rounded-[24px] border border-line bg-paper p-5 md:p-7">
           <h2 className="font-display text-2xl font-bold">Payment method</h2>
+          {customer && (
+  <div className="mt-3 rounded-2xl bg-paper-2 p-4 text-sm">
+    <p>
+      Available COD: {codLimit}
+    </p>
+
+    <p>
+      Used COD: {codUsed}
+    </p>
+
+    <p>
+      Remaining COD: {codRemaining}
+    </p>
+
+    {codBlocked && (
+      <p className="mt-2 font-semibold text-clay">
+        Cash on Delivery is unavailable for this account.
+      </p>
+    )}
+  </div>
+)}
           {paymentMethodError && <p role="alert" className="mt-3 text-sm text-clay">{paymentMethodError}</p>}
           {!paymentMethodsReady ? (
             <p className="mt-4 text-sm text-muted">Loading payment options…</p>

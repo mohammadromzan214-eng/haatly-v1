@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, Pencil, Search, UserRound, UserRoundX } from "lucide-react";
 import { formatPrice } from "@/lib/site";
 
-interface Customer {
+export interface AdminCustomer {
   id: string;
   name: string;
   email: string;
@@ -14,6 +14,15 @@ interface Customer {
   orderCount: number;
   lastOrderAt: string | null;
   orderValue: number;
+
+  isVerified: boolean;
+  badgeType: "none" | "verified" | "trusted" | "vip";
+
+  customCodOrderLimit: number | null;
+  customCodAmountLimit: number | null;
+
+  forceDeposit: boolean;
+  codOrdersUsed: number;
 }
 
 interface CustomerOrder {
@@ -33,8 +42,15 @@ interface CustomerForm {
   name: string;
   email: string;
   phone: string;
-}
 
+  isVerified: boolean;
+  badgeType: "none" | "verified" | "trusted" | "vip";
+
+  customCodOrderLimit: string;
+  customCodAmountLimit: string;
+
+  forceDeposit: boolean;
+}
 function formatDate(value: string | null) {
   if (!value) return "No orders yet";
   return new Date(value).toLocaleDateString("en-BD", { day: "numeric", month: "short", year: "numeric" });
@@ -51,7 +67,21 @@ export default function CustomersPage() {
   const [selectedId, setSelectedId] = useState("");
   const [details, setDetails] = useState<CustomerDetails | null>(null);
   const [editingId, setEditingId] = useState("");
-  const [form, setForm] = useState<CustomerForm>({ name: "", email: "", phone: "" });
+  const [form, setForm] = useState<CustomerForm>({
+  name: "",
+  email: "",
+  phone: "",
+
+  isVerified: false,
+
+  badgeType: "none",
+
+  customCodOrderLimit: "0",
+
+  customCodAmountLimit: "0",
+
+  forceDeposit: false,
+});
   const [loading, setLoading] = useState(true);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [savingId, setSavingId] = useState("");
@@ -105,7 +135,25 @@ export default function CustomersPage() {
 
   function startEditing(customer: Customer) {
     setEditingId(customer.id);
-    setForm({ name: customer.name, email: customer.email, phone: customer.phone });
+    setForm({
+  name: customer.name,
+  email: customer.email,
+  phone: customer.phone,
+
+  isVerified: customer.isVerified,
+
+  badgeType: customer.badgeType,
+
+  customCodOrderLimit: String(
+    customer.customCodOrderLimit ?? 0
+  ),
+
+  customCodAmountLimit: String(
+    customer.customCodAmountLimit ?? 0
+  ),
+
+  forceDeposit: customer.forceDeposit ?? false,
+});
     setError("");
     setMessage("");
   }
@@ -218,6 +266,38 @@ export default function CustomersPage() {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="truncate font-display text-lg font-bold">{customer.name}</span>
+                          <div className="mt-1 flex flex-wrap gap-2">
+  <span
+    className={`rounded-full px-2 py-1 text-[10px] font-bold ${
+      customer.isVerified
+        ? "bg-forest/10 text-forest"
+        : "bg-clay/10 text-clay"
+    }`}
+  >
+    {customer.isVerified ? "Verified" : "Unverified"}
+  </span>
+
+  <span className="rounded-full bg-paper-2 px-2 py-1 text-[10px] font-bold">
+    {customer.badgeType}
+  </span>
+
+  <span className="rounded-full bg-forest/10 px-2 py-1 text-[10px] font-bold text-forest">
+  COD Left:
+  {" "}
+  {Math.max(
+    0,
+    (customer.customCodOrderLimit ?? 0) -
+      (customer.codOrdersUsed ?? 0)
+  )}
+</span>
+
+  {customer.forceDeposit && (
+    <span className="rounded-full bg-clay/10 px-2 py-1 text-[10px] font-bold text-clay">
+      Deposit Required
+    </span>
+  )}
+</div>
+
                           <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${customer.active ? "bg-forest/10 text-forest" : "bg-paper-2 text-muted"}`}>{customer.active ? "Active" : "Disabled"}</span>
                         </div>
                         <p className="truncate text-sm text-muted">{customer.email}{customer.phone ? ` · ${customer.phone}` : ""}</p>
@@ -241,6 +321,97 @@ export default function CustomersPage() {
                       <label className="text-xs font-semibold">Name<input required minLength={2} maxLength={120} value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm font-normal" /></label>
                       <label className="text-xs font-semibold">Email<input required type="email" maxLength={254} value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm font-normal" /></label>
                       <label className="text-xs font-semibold sm:col-span-2">Phone<input type="tel" value={form.phone} onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} placeholder="Optional" className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm font-normal" /></label>
+                      <label className="text-xs font-semibold">
+  Verified
+  <select
+    value={form.isVerified ? "yes" : "no"}
+    onChange={(e) =>
+      setForm((current) => ({
+        ...current,
+        isVerified: e.target.value === "yes",
+      }))
+    }
+    className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm"
+  >
+    <option value="no">No</option>
+    <option value="yes">Yes</option>
+  </select>
+</label>
+
+<label className="text-xs font-semibold">
+  Badge Type
+  <select
+    value={form.badgeType}
+    onChange={(e) =>
+      setForm((current) => ({
+        ...current,
+        badgeType: e.target.value as
+          | "none"
+          | "verified"
+          | "trusted"
+          | "vip",
+      }))
+    }
+    className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm"
+  >
+    <option value="none">None</option>
+    <option value="verified">Verified</option>
+    <option value="trusted">Trusted</option>
+    <option value="vip">VIP</option>
+  </select>
+</label>
+
+<label className="text-xs font-semibold">
+  COD Orders
+  <input
+    type="number"
+    value={form.customCodOrderLimit}
+    onChange={(e) =>
+      setForm((current) => ({
+        ...current,
+        customCodOrderLimit: e.target.value,
+      }))
+    }
+    className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm"
+  />
+</label>
+<div className="mt-2 rounded-xl border border-forest/20 bg-forest/10 px-4 py-3 text-base font-bold text-forest">
+  Remaining COD Orders:{" "}
+  {Math.max(
+    0,
+    Number(form.customCodOrderLimit || 0) -
+      (customer.codOrdersUsed ?? 0)
+  )}
+</div>
+
+<label className="text-xs font-semibold">
+  COD Amount
+  <input
+    type="number"
+    value={form.customCodAmountLimit}
+    onChange={(e) =>
+      setForm((current) => ({
+        ...current,
+        customCodAmountLimit: e.target.value,
+      }))
+    }
+    className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm"
+  />
+</label>
+
+<label className="flex items-center gap-2 text-xs font-semibold sm:col-span-2">
+  <input
+    type="checkbox"
+    checked={Boolean(form.forceDeposit)}
+    onChange={(e) =>
+      setForm((current) => ({
+        ...current,
+        forceDeposit: e.target.checked,
+      }))
+    }
+  />
+  Force Deposit
+</label>
                       <div className="flex gap-2 sm:col-span-2">
                         <button type="submit" disabled={savingId === customer.id} className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper disabled:opacity-50">{savingId === customer.id ? "Saving…" : "Save profile"}</button>
                         <button type="button" onClick={() => setEditingId("")} className="rounded-full border border-line px-5 py-2.5 text-sm font-semibold">Cancel</button>

@@ -191,7 +191,22 @@ export async function updateAdminPartnerShop(input: {
 export async function listAdminCustomers(search: string): Promise<AdminCustomer[]> {
   const normalizedSearch = search.trim().toLowerCase();
   const rows = await getDb()`
-    SELECT u.id,u.name,u.email,u.phone,u.is_active AS active,u.created_at AS "createdAt",
+    SELECT
+  u.id,
+  u.name,
+  u.email,
+  u.phone,
+  u.is_active AS active,
+  u.created_at AS "createdAt",
+
+  u.is_verified AS "isVerified",
+  u.badge_type AS "badgeType",
+
+  u.custom_cod_order_limit AS "customCodOrderLimit",
+  u.custom_cod_amount_limit AS "customCodAmountLimit",
+
+  u.force_deposit AS "forceDeposit",
+  u.cod_orders_used AS "codOrdersUsed",
       count(o.code)::int AS "orderCount",max(o.placed_at) AS "lastOrderAt",
       COALESCE(sum(o.total) FILTER (WHERE o.status <> 'cancelled'),0) AS "orderValue"
     FROM users u
@@ -203,17 +218,48 @@ export async function listAdminCustomers(search: string): Promise<AdminCustomer[
     ORDER BY u.created_at DESC
     LIMIT 100
   `;
-  return rows.map((row) => ({
-    id: row.id as string,
-    name: row.name as string,
-    email: row.email as string,
-    phone: row.phone as string,
-    active: row.active as boolean,
-    createdAt: String(row.createdAt),
-    orderCount: Number(row.orderCount),
-    lastOrderAt: row.lastOrderAt ? String(row.lastOrderAt) : null,
-    orderValue: Number(row.orderValue),
-  }));
+ return rows.map((row) => ({
+  id: row.id as string,
+  name: row.name as string,
+  email: row.email as string,
+  phone: row.phone as string,
+
+  active: row.active as boolean,
+
+  createdAt: String(row.createdAt),
+
+  orderCount: Number(row.orderCount),
+
+  lastOrderAt: row.lastOrderAt
+    ? String(row.lastOrderAt)
+    : null,
+
+  orderValue: Number(row.orderValue),
+
+  isVerified: Boolean(row.isVerified),
+
+  badgeType:
+    (row.badgeType as
+      | "none"
+      | "verified"
+      | "trusted"
+      | "vip") ?? "none",
+
+  customCodOrderLimit:
+    row.customCodOrderLimit == null
+      ? null
+      : Number(row.customCodOrderLimit),
+
+  customCodAmountLimit:
+    row.customCodAmountLimit == null
+      ? null
+      : Number(row.customCodAmountLimit),
+
+  forceDeposit: Boolean(row.forceDeposit),
+  codOrdersUsed: Number(
+  row.codOrdersUsed ?? 0
+),
+}));
 }
 
 export async function getAdminCustomerDetails(id: string) {
@@ -251,21 +297,98 @@ export async function updateAdminCustomer(input: {
   email: string;
   phone: string;
   active: boolean;
+
+  isVerified: boolean;
+
+  badgeType: "none" | "verified" | "trusted" | "vip";
+
+  customCodOrderLimit: number | null;
+
+  customCodAmountLimit: number | null;
+
+  forceDeposit: boolean;
+  codOrdersUsed: number;
 }) {
   const [row] = await getDb()`
     UPDATE users
-    SET name=${input.name},email=${input.email.toLowerCase()},phone=${input.phone},
-      session_version=session_version + CASE WHEN is_active IS DISTINCT FROM ${input.active} THEN 1 ELSE 0 END,
-      is_active=${input.active},updated_at=now()
-    WHERE id=${input.id} AND role='customer'
-    RETURNING id,name,email,phone,is_active AS active,created_at AS "createdAt"
+    SET
+      name=${input.name},
+      email=${input.email.toLowerCase()},
+      phone=${input.phone},
+
+      is_verified=${input.isVerified},
+
+      badge_type=${input.badgeType},
+
+      custom_cod_order_limit=${input.customCodOrderLimit},
+
+      custom_cod_amount_limit=${input.customCodAmountLimit},
+
+      force_deposit=${input.forceDeposit},
+
+      session_version =
+        session_version +
+        CASE
+          WHEN is_active IS DISTINCT FROM ${input.active}
+          THEN 1
+          ELSE 0
+        END,
+
+      is_active=${input.active},
+
+      updated_at=now()
+
+    WHERE id=${input.id}
+      AND role='customer'
+
+    RETURNING
+      id,
+      name,
+      email,
+      phone,
+      is_active AS active,
+      created_at AS "createdAt",
+
+      is_verified AS "isVerified",
+
+      badge_type AS "badgeType",
+
+      custom_cod_order_limit AS "customCodOrderLimit",
+
+      custom_cod_amount_limit AS "customCodAmountLimit",
+
+      force_deposit AS "forceDeposit"
   `;
-  return row ? {
-    id: row.id as string,
-    name: row.name as string,
-    email: row.email as string,
-    phone: row.phone as string,
-    active: row.active as boolean,
-    createdAt: String(row.createdAt),
-  } : null;
+
+  return row
+    ? {
+        id: row.id as string,
+        name: row.name as string,
+        email: row.email as string,
+        phone: row.phone as string,
+        active: row.active as boolean,
+        createdAt: String(row.createdAt),
+
+        isVerified: Boolean(row.isVerified),
+
+        badgeType:
+          (row.badgeType as
+            | "none"
+            | "verified"
+            | "trusted"
+            | "vip") ?? "none",
+
+        customCodOrderLimit:
+          row.customCodOrderLimit == null
+            ? null
+            : Number(row.customCodOrderLimit),
+
+        customCodAmountLimit:
+          row.customCodAmountLimit == null
+            ? null
+            : Number(row.customCodAmountLimit),
+
+        forceDeposit: Boolean(row.forceDeposit),
+      }
+    : null;
 }

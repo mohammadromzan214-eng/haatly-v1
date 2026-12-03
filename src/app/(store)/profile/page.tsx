@@ -23,7 +23,14 @@ export default function ProfilePage() {
   }, [customer]);
   if (!customer) return null;
   const defaultAddress = addresses.find((address) => address.default) ?? addresses[0];
+const codLimit = customer.customCodOrderLimit ?? 0;
 
+const codUsed = customer.codOrdersUsed ?? 0;
+
+const codRemaining = Math.max(
+  0,
+  codLimit - codUsed
+);
   return (
     <div>
       <p className="font-mono text-xs uppercase tracking-[0.25em] text-clay">My account</p>
@@ -31,6 +38,37 @@ export default function ProfilePage() {
         <div>
           <h1 className="font-display text-4xl font-bold tracking-tight">Welcome, {customer.name}</h1>
           <p className="mt-2 text-sm text-ink-soft">Your TOQAEE account at a glance.</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+  <span
+    className={`rounded-full px-3 py-1 text-xs font-bold ${
+      customer.isVerified
+        ? "bg-forest/10 text-forest"
+        : "bg-clay/10 text-clay"
+    }`}
+  >
+    {customer.isVerified
+      ? "🛡 Verified Account"
+      : "⚠ Unverified Account"}
+  </span>
+
+  <span className="rounded-full bg-paper-2 px-3 py-1 text-xs font-bold">
+    Badge: {customer.badgeType}
+  </span>
+
+  <span className="rounded-full bg-paper-2 px-3 py-1 text-xs font-bold">
+    COD Available: {codRemaining}
+  </span>
+  <span className="rounded-full bg-paper-2 px-3 py-1 text-xs font-bold">
+  Used COD: {codUsed}
+</span>
+
+
+
+
+  <span className="rounded-full bg-paper-2 px-3 py-1 text-xs font-bold">
+    COD Limit: ৳{customer.customCodAmountLimit ?? 0}
+  </span>
+</div>
         </div>
         <Link href="/profile/edit-profile" className="rounded-full border border-line px-4 py-2 text-sm font-semibold hover:border-ink">Edit profile</Link>
       </div>

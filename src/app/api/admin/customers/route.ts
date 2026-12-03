@@ -36,37 +36,148 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  if (!await isSuperAdmin(request)) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  if (!await isSuperAdmin(request)) {
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+
   let value: unknown;
+
   try {
     value = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid customer update." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid customer update." },
+      { status: 400 }
+    );
   }
+
   if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return NextResponse.json({ error: "Invalid customer update." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid customer update." },
+      { status: 400 }
+    );
   }
 
   const body = value as Record<string, unknown>;
+
   const id = typeof body.id === "string" ? body.id.trim() : "";
   const name = typeof body.name === "string" ? body.name.trim() : "";
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+  const email =
+    typeof body.email === "string"
+      ? body.email.trim().toLowerCase()
+      : "";
+  const phone =
+    typeof body.phone === "string"
+      ? body.phone.trim()
+      : "";
+
   const active = body.active;
-  if (!id || id.length > 128 || name.length < 2 || name.length > 120
-      || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-      || (phone !== "" && !/^(?:\+?880|0)1[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, "")))
-      || typeof active !== "boolean") {
-    return NextResponse.json({ error: "Enter a valid name, email, optional Bangladesh phone number, and account status." }, { status: 400 });
+  const isVerified = body.isVerified;
+  const forceDeposit = body.forceDeposit;
+
+  const badgeType =
+    typeof body.badgeType === "string"
+      ? body.badgeType
+      : "none";
+
+  const customCodOrderLimit =
+    body.customCodOrderLimit == null
+      ? null
+      : Number(body.customCodOrderLimit);
+
+  const customCodAmountLimit =
+    body.customCodAmountLimit == null
+      ? null
+      : Number(body.customCodAmountLimit);
+console.log("VALIDATION CHECK", {
+  id,
+  name,
+  email,
+  phone,
+  active,
+  isVerified,
+  badgeType,
+  customCodOrderLimit,
+  customCodAmountLimit,
+  forceDeposit,
+});
+  if (
+    !id ||
+    id.length > 128 ||
+    name.length < 2 ||
+    name.length > 120 ||
+    email.length > 254 ||
+    typeof active !== "boolean" ||
+    typeof isVerified !== "boolean"
+  ) {
+   return NextResponse.json(
+  {
+    error: JSON.stringify({
+      id,
+      name,
+      email,
+      phone,
+      active,
+      isVerified,
+      badgeType,
+      customCodOrderLimit,
+      customCodAmountLimit,
+      forceDeposit,
+    }),
+  },
+  { status: 400 }
+);
   }
 
   try {
-    const customer = await updateAdminCustomer({ id, name, email, phone, active });
-    if (!customer) return NextResponse.json({ error: "Customer was not found." }, { status: 404 });
-    return NextResponse.json({ customer }, { headers: { "Cache-Control": "no-store" } });
+    const customer = await updateAdminCustomer({
+      id,
+      name,
+      email,
+      phone,
+      active,
+
+      isVerified,
+
+      badgeType: badgeType as
+        | "none"
+        | "verified"
+        | "trusted"
+        | "vip",
+
+      customCodOrderLimit,
+      customCodAmountLimit,
+
+      forceDeposit:
+        typeof forceDeposit === "boolean"
+          ? forceDeposit
+          : false,
+    });
+
+    if (!customer) {
+      return NextResponse.json(
+        { error: "Customer was not found." },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json(
+      { customer },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (error) {
-    if (isUniqueViolation(error)) return NextResponse.json({ error: "That email address is already in use." }, { status: 409 });
+    if (isUniqueViolation(error)) {
+      return NextResponse.json(
+        { error: "That email address is already in use." },
+        { status: 409 }
+      );
+    }
+
     console.error("Could not update customer.", error);
-    return NextResponse.json({ error: "Could not update customer." }, { status: 503 });
+
+    return NextResponse.json(
+      { error: "Could not update customer." },
+      { status: 503 }
+    );
   }
 }

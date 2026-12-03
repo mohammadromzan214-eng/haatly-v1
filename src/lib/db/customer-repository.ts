@@ -8,6 +8,21 @@ export interface DatabaseUser extends CustomerSession {
   passwordHash: string | null;
   active: boolean;
   sessionVersion: number;
+
+  isVerified: boolean;
+
+  badgeType: "none" | "verified" | "trusted" | "vip";
+
+  customCodOrderLimit: number | null;
+
+  customCodAmountLimit: number | null;
+
+  forceDeposit: boolean;
+
+  verificationRewardUsed: boolean;
+
+  codOrdersUsed: number;
+
 }
 
 export async function registerOrLoginGoogleCustomer(input: { subject: string; name: string; email: string }) {
@@ -56,45 +71,176 @@ export function hashCustomerPassword(password: string) {
   return hashPassword(password);
 }
 
-function userFromRow(row: Record<string, unknown>) : DatabaseUser {
+function userFromRow(row: Record<string, unknown>): DatabaseUser {
   return {
     id: row.id as string,
     name: row.name as string,
     email: row.email as string,
     phone: row.phone as string,
+
     role: row.role as DatabaseUser["role"],
+
     passwordHash: row.password_hash as string | null,
+
     active: row.is_active !== false,
+
     sessionVersion: Number(row.session_version ?? 0),
+
+    isVerified: Boolean(row.is_verified),
+
+    badgeType:
+      (row.badge_type as
+        | "none"
+        | "verified"
+        | "trusted"
+        | "vip") ?? "none",
+
+    customCodOrderLimit:
+      row.custom_cod_order_limit == null
+        ? null
+        : Number(row.custom_cod_order_limit),
+
+    customCodAmountLimit:
+      row.custom_cod_amount_limit == null
+        ? null
+        : Number(row.custom_cod_amount_limit),
+
+       forceDeposit: Boolean(row.force_deposit),
+
+    verificationRewardUsed: Boolean(
+      row.verification_reward_used
+    ),
+    codOrdersUsed: Number(row.cod_orders_used ?? 0),
   };
 }
-
 export async function getUserById(id: string) {
-  const [row] = await getDb()`SELECT id,name,email,phone,role,password_hash,is_active,session_version FROM users WHERE id=${id}`;
+  const [row] = await getDb()`
+    SELECT
+      id,
+      name,
+      email,
+      phone,
+      role,
+      password_hash,
+      is_active,
+      session_version,
+
+      is_verified,
+      badge_type,
+
+      custom_cod_order_limit,
+      custom_cod_amount_limit,
+
+      force_deposit,
+
+      verification_reward_used,
+      cod_orders_used
+
+    FROM users
+    WHERE id=${id}
+  `;
+
   return row ? userFromRow(row) : null;
 }
 
 export async function authenticateCustomer(email: string, password: string) {
-  const [row] = await getDb()`SELECT id,name,email,phone,role,password_hash,is_active,session_version FROM users WHERE email=${email.trim().toLowerCase()} AND role='customer' AND is_active AND password_hash IS NOT NULL`;
-  if (!row) return null;
-  const user = userFromRow(row);
-  return verifyPassword(password, user.passwordHash) ? user : null;
-}
+  const [row] = await getDb()`
+    SELECT
+      id,
+      name,
+      email,
+      phone,
+      role,
+      password_hash,
+      is_active,
+      session_version,
 
+      is_verified,
+      badge_type,
+
+      custom_cod_order_limit,
+      custom_cod_amount_limit,
+
+      force_deposit,
+
+      verification_reward_used
+
+    FROM users
+    WHERE email=${email.trim().toLowerCase()}
+      AND role='customer'
+      AND is_active
+      AND password_hash IS NOT NULL
+  `;
+
+  if (!row) return null;
+
+  const user = userFromRow(row);
+
+  return verifyPassword(password, user.passwordHash)
+    ? user
+    : null;
+}
 export async function getCustomerSessionState(id: string) {
   const [row] = await getDb()`
-    SELECT id,name,email,phone,role,is_active,session_version
-    FROM users WHERE id=${id} AND role='customer'
+    SELECT
+      id,
+      name,
+      email,
+      phone,
+      role,
+      is_active,
+      session_version,
+
+      is_verified,
+      badge_type,
+
+      custom_cod_order_limit,
+      custom_cod_amount_limit,
+
+      force_deposit,
+
+      verification_reward_used, 
+      cod_orders_used
+
+    FROM users
+    WHERE id=${id}
+      AND role='customer'
   `;
+
   if (!row) return null;
+
   return {
     id: row.id as string,
     name: row.name as string,
     email: row.email as string,
     phone: row.phone as string,
+
     role: row.role as DatabaseUser["role"],
+
     active: row.is_active as boolean,
+
     sessionVersion: Number(row.session_version),
+
+    isVerified: Boolean(row.is_verified),
+
+   badgeType: (row.badge_type as
+  | "none"
+  | "verified"
+  | "trusted"
+  | "vip") ?? "none",
+
+    customCodOrderLimit: row.custom_cod_order_limit as number | null,
+
+    customCodAmountLimit: row.custom_cod_amount_limit as number | null,
+
+    forceDeposit: Boolean(row.force_deposit),
+
+    verificationRewardUsed: Boolean(
+      row.verification_reward_used
+    ),
+    codOrdersUsed: Number(
+  row.cod_orders_used ?? 0
+  ),
   };
 }
 
@@ -105,7 +251,21 @@ export async function registerCustomer(input: { name: string; email: string; pho
     INSERT INTO users (id,name,email,phone,password_hash,role)
     VALUES (${id},${input.name.trim()},${input.email.trim().toLowerCase()},${input.phone.trim()},${passwordHash},'customer')
     ON CONFLICT (email) DO NOTHING
-    RETURNING id,name,email,phone,role,password_hash,is_active,session_version
+    RETURNING
+  id,
+  name,
+  email,
+  phone,
+  role,
+  password_hash,
+  is_active,
+  session_version,
+  is_verified,
+  badge_type,
+  custom_cod_order_limit,
+  custom_cod_amount_limit,
+  force_deposit,
+  verification_reward_used
   `;
   return row ? userFromRow(row) : null;
 }
@@ -114,7 +274,21 @@ export async function updateCustomerProfile(id: string, input: { name: string; e
   const [row] = await getDb()`
     UPDATE users SET name=${input.name.trim()},email=${input.email.trim().toLowerCase()},phone=${input.phone.trim()},updated_at=now()
     WHERE id=${id} AND role='customer' AND is_active
-    RETURNING id,name,email,phone,role,password_hash,is_active,session_version
+    RETURNING
+  id,
+  name,
+  email,
+  phone,
+  role,
+  password_hash,
+  is_active,
+  session_version,
+  is_verified,
+  badge_type,
+  custom_cod_order_limit,
+  custom_cod_amount_limit,
+  force_deposit,
+  verification_reward_used
   `;
   return row ? userFromRow(row) : null;
 }
@@ -165,5 +339,23 @@ export async function setCustomerWishlistItem(userId: string, productId: string,
 }
 
 export function toSession(user: DatabaseUser): CustomerSession {
-  return { id: user.id, name: user.name, email: user.email, phone: user.phone };
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+
+    isVerified: user.isVerified,
+
+    badgeType: user.badgeType,
+
+    customCodOrderLimit: user.customCodOrderLimit,
+
+    customCodAmountLimit: user.customCodAmountLimit,
+
+    forceDeposit: user.forceDeposit,
+
+    verificationRewardUsed: user.verificationRewardUsed,
+    codOrdersUsed: user.codOrdersUsed,
+  };
 }
