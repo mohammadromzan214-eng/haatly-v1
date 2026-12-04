@@ -28,9 +28,17 @@ export type CustomerSessionCheck =
         forceDeposit: boolean;
 
         verificationRewardUsed: boolean;
+
         codOrdersUsed: number;
       };
     }
+  | {
+      status: "unauthenticated";
+    }
+  | {
+      status: "unavailable";
+    };
+    
 export async function verifyActiveCustomerSession(token: string | undefined) {
   const claims = await verifyCustomerSessionClaims(token);
   if (!claims) return null;

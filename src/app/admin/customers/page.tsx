@@ -34,7 +34,14 @@ interface CustomerOrder {
 }
 
 interface CustomerDetails {
-  customer: Pick<Customer, "id" | "name" | "email" | "phone" | "active" | "createdAt">;
+  customer: Pick<AdminCustomer,
+    "id" |
+    "name" |
+    "email" |
+    "phone" |
+    "active" |
+    "createdAt"
+  >;
   orders: CustomerOrder[];
 }
 
@@ -61,7 +68,8 @@ function messageFrom(result: { error?: string }, fallback: string) {
 }
 
 export default function CustomersPage() {
-  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [customers, setCustomers] =
+  useState<AdminCustomer[]>([]);
   const [query, setQuery] = useState("");
   const [searchText, setSearchText] = useState("");
   const [selectedId, setSelectedId] = useState("");
@@ -94,7 +102,7 @@ export default function CustomersPage() {
       const params = new URLSearchParams();
       if (search) params.set("q", search);
       const response = await fetch(`/api/admin/customers?${params}`, { cache: "no-store" });
-      const result = await response.json() as { customers?: Customer[]; error?: string };
+      const result = await response.json() as { customers?: AdminCustomer[]; error?: string };
       if (!response.ok) throw new Error(messageFrom(result, "Could not load customers."));
       setCustomers(result.customers ?? []);
       setError("");
@@ -109,7 +117,7 @@ export default function CustomersPage() {
     void loadCustomers("");
   }, [loadCustomers]);
 
-  async function toggleDetails(customer: Customer) {
+  async function toggleDetails(customer: AdminCustomer) {
     if (selectedId === customer.id) {
       setSelectedId("");
       setDetails(null);
@@ -133,7 +141,7 @@ export default function CustomersPage() {
     }
   }
 
-  function startEditing(customer: Customer) {
+  function startEditing(customer: AdminCustomer) {
     setEditingId(customer.id);
     setForm({
   name: customer.name,
@@ -186,7 +194,7 @@ export default function CustomersPage() {
     }
   }
 
-  async function setCustomerActive(customer: Customer) {
+  async function setCustomerActive(customer: AdminCustomer) {
     const active = !customer.active;
     if (!active && !window.confirm(`Disable ${customer.name}'s account? Existing customer sessions will stop working immediately.`)) return;
     setSavingId(customer.id);

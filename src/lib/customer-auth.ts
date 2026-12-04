@@ -99,14 +99,39 @@ export async function verifyCustomerSessionClaims(token: string | undefined): Pr
         || typeof decoded.phone !== "string"
         || !Number.isInteger(sessionVersion) || sessionVersion < 0
         || typeof decoded.exp !== "number" || decoded.exp <= Date.now()) return null;
-    return {
-      id: decoded.id,
-      name: decoded.name,
-      email: decoded.email,
-      phone: decoded.phone,
-      sessionVersion,
-      exp: decoded.exp,
-    };
+   return {
+  id: decoded.id,
+  name: decoded.name,
+  email: decoded.email,
+  phone: decoded.phone,
+
+  isVerified: Boolean(decoded.isVerified),
+
+  badgeType:
+    (decoded.badgeType as
+      | "none"
+      | "verified"
+      | "trusted"
+      | "vip") ?? "none",
+
+  customCodOrderLimit:
+    decoded.customCodOrderLimit ?? null,
+
+  customCodAmountLimit:
+    decoded.customCodAmountLimit ?? null,
+
+  forceDeposit:
+    Boolean(decoded.forceDeposit),
+
+  verificationRewardUsed:
+    Boolean(decoded.verificationRewardUsed),
+
+  codOrdersUsed:
+    Number(decoded.codOrdersUsed ?? 0),
+
+  sessionVersion,
+  exp: decoded.exp,
+};
   } catch {
     return null;
   }
@@ -115,5 +140,29 @@ export async function verifyCustomerSessionClaims(token: string | undefined): Pr
 export async function verifyCustomerSession(token: string | undefined): Promise<CustomerSession | null> {
   const claims = await verifyCustomerSessionClaims(token);
   if (!claims) return null;
-  return { id: claims.id, name: claims.name, email: claims.email, phone: claims.phone };
+ return {
+  id: claims.id,
+  name: claims.name,
+  email: claims.email,
+  phone: claims.phone,
+
+  isVerified: claims.isVerified,
+
+  badgeType: claims.badgeType,
+
+  customCodOrderLimit:
+    claims.customCodOrderLimit,
+
+  customCodAmountLimit:
+    claims.customCodAmountLimit,
+
+  forceDeposit:
+    claims.forceDeposit,
+
+  verificationRewardUsed:
+    claims.verificationRewardUsed,
+
+  codOrdersUsed:
+    claims.codOrdersUsed,
+};
 }

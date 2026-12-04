@@ -167,19 +167,49 @@ export async function listActiveBanners(): Promise<AdminBanner[]> {
 export async function getBusinessSettings(): Promise<AdminSettings> {
   const [row] = await getDb()`SELECT value FROM business_settings WHERE key='store'`;
   const value = row?.value as Partial<AdminSettings> | undefined;
-  return {
-    storeName: value?.storeName ?? "TOQAEE",
-    phone: value?.phone ?? "",
-    whatsapp: value?.whatsapp ?? "",
-    announcement: value?.announcement ?? "",
-    bkashNumber: value?.bkashNumber ?? "",
-    nagadNumber: value?.nagadNumber ?? "",
-    email: value?.email ?? "",
-    facebook: value?.facebook ?? "",
-    instagram: value?.instagram ?? "",
-    youtube: value?.youtube ?? "",
-    address: value?.address ?? "",
-  };
+ return {
+  storeName: value?.storeName ?? "TOQAEE",
+  phone: value?.phone ?? "",
+  whatsapp: value?.whatsapp ?? "",
+  announcement: value?.announcement ?? "",
+  bkashNumber: value?.bkashNumber ?? "",
+  nagadNumber: value?.nagadNumber ?? "",
+  email: value?.email ?? "",
+  facebook: value?.facebook ?? "",
+  instagram: value?.instagram ?? "",
+  youtube: value?.youtube ?? "",
+  address: value?.address ?? "",
+
+localDeliveryCharge:
+  String(value?.localDeliveryCharge ?? "0"),
+
+dhakaDeliveryCharge:
+  String(value?.dhakaDeliveryCharge ?? "0"),
+
+nationwideDeliveryCharge:
+  String(value?.nationwideDeliveryCharge ?? "0"),
+
+freeShippingThreshold:
+  String(value?.freeShippingThreshold ?? "0"),
+
+maxCodOrders:
+  String(value?.maxCodOrders ?? "0"),
+
+maxCodAmount:
+  String(value?.maxCodAmount ?? "0"),
+
+verificationRewardValue:
+  String(value?.verificationRewardValue ?? "0"),
+
+enableCod:
+  value?.enableCod ?? true,
+
+enableVerificationReward:
+  value?.enableVerificationReward ?? true,
+
+verificationRewardType:
+  value?.verificationRewardType ?? "fixed",
+};
 }
 
 export async function getContentPage(slug: string) {

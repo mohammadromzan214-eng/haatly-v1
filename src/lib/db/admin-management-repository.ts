@@ -307,7 +307,7 @@ export async function updateAdminCustomer(input: {
   customCodAmountLimit: number | null;
 
   forceDeposit: boolean;
-  codOrdersUsed: number;
+
 }) {
   const [row] = await getDb()`
     UPDATE users
