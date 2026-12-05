@@ -18,6 +18,8 @@ interface AdminOrder {
   paymentStatus: PaymentStatus;
   paymentTransactionId: string | null;
   paymentSenderNumber: string | null;
+  advanceAmount: number;
+  dueAmount: number;
   subtotal: number;
   deliveryFee: number;
   discount: number;
@@ -163,6 +165,29 @@ export default function AdminOrdersPage() {
                     {order.items.map((item, index) => <li key={`${order.code}-${index}`}>{item.title} × {item.quantity} <span className="text-muted">({formatPrice(item.unitPrice * item.quantity)})</span></li>)}
                   </ul>
                   <p className="mt-2 text-xs text-muted">Subtotal {formatPrice(order.subtotal)} · Delivery {formatPrice(order.deliveryFee)}{order.discount ? ` · Discount ${formatPrice(order.discount)}` : ""}</p>
+                  {order.paymentMethod !== "cod" && (
+  <div className="mt-3 rounded-xl bg-paper-2 p-3 text-sm">
+    <p>
+      <strong>Advance Paid:</strong>{" "}
+      {formatPrice(order.advanceAmount)}
+    </p>
+
+    <p>
+      <strong>Due On Delivery:</strong>{" "}
+      {formatPrice(order.dueAmount)}
+    </p>
+
+    <p>
+      <strong>Transaction ID:</strong>{" "}
+      {order.paymentTransactionId || "Not Provided"}
+    </p>
+
+    <p>
+      <strong>Sender Number:</strong>{" "}
+      {order.paymentSenderNumber || "Not Provided"}
+    </p>
+  </div>
+)}
                 </div>
               </div>
               {(canAdvance || canCancel) && (

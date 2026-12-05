@@ -72,6 +72,15 @@ export async function POST(request: NextRequest) {
   typeof body.transactionId === "string"
     ? body.transactionId.trim()
     : "";
+  const advanceAmount =
+  typeof body.advanceAmount === "number"
+    ? body.advanceAmount
+    : 0;
+
+const dueAmount =
+  typeof body.dueAmount === "number"
+    ? body.dueAmount
+    : 0;
 
 const senderNumber =
   typeof body.senderNumber === "string"
@@ -119,6 +128,8 @@ const senderNumber =
   billingSameAsDelivery,
   notes,
   items,
+  advanceAmount,
+  dueAmount,
   couponCode: couponCode || null,
   paymentMethod: paymentMethod as PaymentMethod,
 

@@ -188,6 +188,21 @@ export function CheckoutForm({
     ? 0
     : delivery.district.trim().toLowerCase() === "dhaka" ? site.delivery.insideDhaka : site.delivery.outsideDhaka;
   const total = subtotal - discount + deliveryFee;
+  const productTotal = subtotal - discount;
+
+const advanceAmount =
+  paymentMethod === "cod"
+    ? 0
+    : Number(
+        (productTotal * 0.05 + deliveryFee).toFixed(2)
+      );
+
+const dueAmount =
+  paymentMethod === "cod"
+    ? total
+    : Number(
+        (total - advanceAmount).toFixed(2)
+      );
   const itemsBySeller = useMemo(() => {
     const count = new Set(items.map((item) => item.sellerId)).size;
     return count;
@@ -294,6 +309,29 @@ const checkoutMethodKey = checkoutMethods.join(",");
           notes,
           couponCode: appliedCoupon?.code ?? null,
           paymentMethod,
+          advanceAmount:
+  paymentMethod === "cod"
+    ? 0
+    : Number(
+        (
+          (subtotal - discount) * 0.05 +
+          deliveryFee
+        ).toFixed(2)
+      ),
+
+dueAmount:
+  paymentMethod === "cod"
+    ? total
+    : Number(
+        (
+          total -
+          (
+            (subtotal - discount) * 0.05 +
+            deliveryFee
+          )
+        ).toFixed(2)
+      ),
+
           items: items.map((item) => ({ productId: item.productId, quantity: item.qty })),
         }),
       });
@@ -378,21 +416,17 @@ const checkoutMethodKey = checkoutMethods.join(",");
           {customer && (
   <div className="mt-3 rounded-2xl bg-paper-2 p-4 text-sm">
     <p>
-      Available COD: {codLimit}
+      Available COD: {codRemaining}
     </p>
 
     <p>
       Used COD: {codUsed}
     </p>
 
-    <p>
-      Remaining COD: {codRemaining}
-    </p>
-
     {codBlocked && (
       <p className="mt-2 font-semibold text-clay">
-        Cash on Delivery is unavailable for this account.
-      </p>
+  Your COD limit has been reached. Please use bKash or Nagad advance payment.
+</p>
     )}
   </div>
 )}
@@ -407,7 +441,7 @@ const checkoutMethodKey = checkoutMethods.join(",");
                     <input type="radio" name="payment-method" value={method} checked={paymentMethod === method} onChange={() => setPaymentMethod(method)} className="mt-1 size-4 accent-forest" />
                     <span>
                       <strong className="block">{PAYMENT_METHOD_LABEL[method]}</strong>
-                      <span className="text-sm text-muted">{method === "cod" ? "Pay when your order arrives." : "Manual mock payment; an admin must verify it."}</span>
+                      <span className="text-sm text-muted">{method === "cod" ? "Pay when your order arrives." : "Pay delivery charge + 5% advance now. The remaining amount will be collected on delivery."}</span>
                       {paymentMethod === method && method !== "cod" && (
   <div className="mt-3 space-y-3">
     <input
@@ -489,6 +523,37 @@ const checkoutMethodKey = checkoutMethods.join(",");
             <div className="flex justify-between"><dt className="text-paper/70">Delivery</dt><dd>{deliveryFee ? formatPrice(deliveryFee) : "Free"}</dd></div>
             <div className="flex justify-between border-t border-paper/15 pt-4 text-lg font-bold"><dt>Total</dt><dd>{formatPrice(total)}</dd></div>
           </dl>
+          {paymentMethod !== "cod" && (
+  <div className="mt-4 rounded-2xl bg-paper/10 p-4 text-sm">
+    <p className="font-semibold text-marigold">
+      Advance Payment Required
+    </p>
+
+    <div className="mt-2 flex justify-between">
+      <span>Delivery Charge</span>
+      <span>{formatPrice(deliveryFee)}</span>
+    </div>
+
+    <div className="flex justify-between">
+      <span>5% Product Value</span>
+      <span>
+        {formatPrice(
+          Number((productTotal * 0.05).toFixed(2))
+        )}
+      </span>
+    </div>
+
+    <div className="mt-2 flex justify-between font-bold text-marigold">
+      <span>Pay Now</span>
+      <span>{formatPrice(advanceAmount)}</span>
+    </div>
+
+    <div className="mt-1 flex justify-between">
+      <span>Due On Delivery</span>
+      <span>{formatPrice(dueAmount)}</span>
+    </div>
+  </div>
+)}
 
           {error && <p role="alert" className="mt-5 flex items-start gap-2 rounded-2xl bg-clay/20 p-3 text-sm text-paper"><CircleAlert className="mt-0.5 size-4 shrink-0 text-marigold" />{error}</p>}
           <button type="submit" disabled={submitting || !cartReady || !paymentMethodsReady || checkoutMethods.length === 0} className="mt-6 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-marigold px-6 font-semibold text-ink transition hover:bg-marigold-soft disabled:cursor-wait disabled:opacity-60">

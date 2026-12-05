@@ -24,6 +24,8 @@ export interface CreateOrderInput {
 
   transactionId: string | null;
   senderNumber: string | null;
+  advanceAmount: number;
+  dueAmount: number;
 }
 
 
@@ -159,7 +161,7 @@ export async function createCheckoutOrder(input: CreateOrderInput, session: Cust
   code,user_id,phone,status,placed_at,delivery_fee,discount,payment_method,courier,ship_to,
   customer_name,customer_email,delivery_address,billing_address,billing_same_as_delivery,
   notes,subtotal,total,coupon_code,receipt_token_hash,receipt_expires_at,payment_status,
-  payment_transaction_id,payment_sender_number
+  payment_transaction_id,payment_sender_number, advance_amount,due_amount
 ) VALUES (
   ${code},${customer?.id ?? null},${orderPhone},'pending',now(),${deliveryFee},${discount},
   ${input.paymentMethod},'TOQAEE Delivery',${tx.json(shipTo)},${input.deliveryAddress.name},
@@ -168,7 +170,9 @@ export async function createCheckoutOrder(input: CreateOrderInput, session: Cust
   ${receiptTokenHash},${receiptExpiresAt},'pending',
 
   ${input.transactionId},
-  ${input.senderNumber}
+  ${input.senderNumber},
+  ${input.advanceAmount},
+  ${input.dueAmount}
 )
     `;
     await tx`

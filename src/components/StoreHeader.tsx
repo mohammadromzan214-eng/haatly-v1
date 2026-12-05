@@ -25,10 +25,14 @@ function StoreHeaderContent({ categories, settings }: { categories: Category[]; 
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
+  const [mounted, setMounted] = useState(false);
 
   const source = searchParams.get("source");
 
   useEffect(() => setOpen(false), [pathname, source]);
+  useEffect(() => {
+  setMounted(true);
+}, []);
 
   function isNavActive(href: string) {
     if (href === "/products") {
@@ -109,9 +113,14 @@ function StoreHeaderContent({ categories, settings }: { categories: Category[]; 
           >
             <UserRound className="size-5" />
           </Link>
-          <Link href="/cart" className="relative grid size-11 place-items-center rounded-full bg-ink text-paper transition hover:bg-clay" aria-label={`Bag, ${count} items`}>
+          <Link href="/cart" className="relative grid size-11 place-items-center rounded-full bg-ink text-paper transition hover:bg-clay" aria-label={
+  mounted
+    ? `Bag, ${count} items`
+    : "Bag"
+}>
             <ShoppingBag className="size-5" />
-            {ready && count > 0 && (
+            
+            {mounted && ready && count > 0 && (
               <span key={count} className="animate-rise absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-marigold px-1 font-mono text-[11px] font-bold text-ink">
                 {count}
               </span>

@@ -20,6 +20,8 @@ export interface AdminOrder {
   paymentStatus: PaymentStatus;
   paymentTransactionId: string | null;
   paymentSenderNumber: string | null;
+  advanceAmount: number;
+  dueAmount: number;
   subtotal: number;
   deliveryFee: number;
   discount: number;
@@ -39,9 +41,12 @@ interface AdminOrderRow {
   notes: string;
   payment_method: string;
   payment_status: PaymentStatus;
-  subtotal: string | number;
   payment_transaction_id: string | null;
   payment_sender_number: string | null;
+
+  advance_amount: string | number;
+  due_amount: string | number;
+  subtotal: string | number;
   delivery_fee: string | number;
   discount: string | number;
   total: string | number;
@@ -79,10 +84,19 @@ export async function listAdminOrders(): Promise<AdminOrder[]> {
 
   payment_method,
   payment_status,
+  payment_method,
 
-  payment_transaction_id,
-  payment_sender_number,
 
+payment_transaction_id,
+payment_sender_number,
+
+advance_amount,
+due_amount,
+
+subtotal,
+delivery_fee,
+discount,
+total,
   subtotal,
   delivery_fee,
   discount,
@@ -126,14 +140,21 @@ export async function listAdminOrders(): Promise<AdminOrder[]> {
       paymentMethod: row.payment_method,
       paymentStatus: row.payment_status,
       paymentTransactionId:
-  row.payment_transaction_id,
+         row.payment_transaction_id,
 
-paymentSenderNumber:
-  row.payment_sender_number,
-      subtotal: Number(row.subtotal),
-      deliveryFee: Number(row.delivery_fee),
-      discount: Number(row.discount),
-      total: Number(row.total),
+      paymentSenderNumber:
+        row.payment_sender_number,
+
+         advanceAmount:
+         Number(row.advance_amount ?? 0),
+
+            dueAmount:
+             Number(row.due_amount ?? 0),
+
+subtotal: Number(row.subtotal),
+deliveryFee: Number(row.delivery_fee),
+discount: Number(row.discount),
+total: Number(row.total),
       items: itemsByOrder.get(row.code) ?? [],
     };
   });
