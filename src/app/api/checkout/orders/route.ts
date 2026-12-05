@@ -68,6 +68,15 @@ export async function POST(request: NextRequest) {
     const notes = typeof body.notes === "string" ? body.notes.trim() : "";
     if (notes.length > 2000) throw new CheckoutError("Order notes must be 2,000 characters or fewer.", 400);
     const couponCode = typeof body.couponCode === "string" ? body.couponCode.trim() : "";
+    const transactionId =
+  typeof body.transactionId === "string"
+    ? body.transactionId.trim()
+    : "";
+
+const senderNumber =
+  typeof body.senderNumber === "string"
+    ? body.senderNumber.trim()
+    : "";
     if (couponCode.length > 64) throw new CheckoutError("Coupon code is too long.", 400);
 
     if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 50) {
@@ -93,16 +102,33 @@ export async function POST(request: NextRequest) {
     if (paymentMethod !== "cod" && !customer) {
       throw new CheckoutError("Sign in to use bKash or Nagad. Guest checkout remains available with Cash on Delivery.", 401);
     }
-    const result = await createCheckoutOrder({
-      customerEmail: email || null,
-      deliveryAddress,
-      billingAddress,
-      billingSameAsDelivery,
-      notes,
-      items,
-      couponCode: couponCode || null,
-      paymentMethod: paymentMethod as PaymentMethod,
-    }, customer);
+    if (
+  paymentMethod !== "cod" &&
+  !transactionId &&
+  !senderNumber
+) {
+  throw new CheckoutError(
+    "Please provide a Transaction ID or Sender Number.",
+    400
+  );
+}
+   const result = await createCheckoutOrder({
+  customerEmail: email || null,
+  deliveryAddress,
+  billingAddress,
+  billingSameAsDelivery,
+  notes,
+  items,
+  couponCode: couponCode || null,
+  paymentMethod: paymentMethod as PaymentMethod,
+
+  transactionId:
+    transactionId || null,
+
+  senderNumber:
+    senderNumber || null,
+
+}, customer);
 
     let paymentStatus = "pending";
     let paymentReference: string | null = null;

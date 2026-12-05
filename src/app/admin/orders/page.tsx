@@ -16,6 +16,8 @@ interface AdminOrder {
   notes: string;
   paymentMethod: string;
   paymentStatus: PaymentStatus;
+  paymentTransactionId: string | null;
+  paymentSenderNumber: string | null;
   subtotal: number;
   deliveryFee: number;
   discount: number;
@@ -132,6 +134,19 @@ export default function AdminOrdersPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full bg-paper-2 px-3 py-1.5 text-xs font-semibold">{ORDER_STATUS_LABEL[order.status]}</span>
                   <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${order.paymentStatus === "paid" ? "bg-forest/10 text-forest" : "bg-marigold/20 text-ink"}`}>{paymentMethodLabel(order.paymentMethod)} · {order.paymentStatus}</span>
+                  {order.paymentMethod !== "cod" && (
+  <div className="w-full mt-2 rounded-xl bg-paper-2 p-3 text-xs">
+    <p>
+      <strong>Transaction ID:</strong>{" "}
+      {order.paymentTransactionId || "Not Provided"}
+    </p>
+
+    <p>
+      <strong>Sender Number:</strong>{" "}
+      {order.paymentSenderNumber || "Not Provided"}
+    </p>
+  </div>
+)}
                   <span className="font-display text-lg font-bold">{formatPrice(order.total)}</span>
                 </div>
               </header>

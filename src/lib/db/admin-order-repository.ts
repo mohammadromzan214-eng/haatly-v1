@@ -18,6 +18,8 @@ export interface AdminOrder {
   notes: string;
   paymentMethod: string;
   paymentStatus: PaymentStatus;
+  paymentTransactionId: string | null;
+  paymentSenderNumber: string | null;
   subtotal: number;
   deliveryFee: number;
   discount: number;
@@ -38,6 +40,8 @@ interface AdminOrderRow {
   payment_method: string;
   payment_status: PaymentStatus;
   subtotal: string | number;
+  payment_transaction_id: string | null;
+  payment_sender_number: string | null;
   delivery_fee: string | number;
   discount: string | number;
   total: string | number;
@@ -62,8 +66,27 @@ function stringValue(value: unknown) {
 export async function listAdminOrders(): Promise<AdminOrder[]> {
   const sql = getDb();
   const rows = await sql<AdminOrderRow[]>`
-    SELECT code,status,placed_at,customer_name,customer_email,phone,delivery_address,ship_to,notes,
-      payment_method,payment_status,subtotal,delivery_fee,discount,total
+   SELECT
+  code,
+  status,
+  placed_at,
+  customer_name,
+  customer_email,
+  phone,
+  delivery_address,
+  ship_to,
+  notes,
+
+  payment_method,
+  payment_status,
+
+  payment_transaction_id,
+  payment_sender_number,
+
+  subtotal,
+  delivery_fee,
+  discount,
+  total
     FROM orders
     ORDER BY placed_at DESC
     LIMIT 200
@@ -102,6 +125,11 @@ export async function listAdminOrders(): Promise<AdminOrder[]> {
       notes: row.notes,
       paymentMethod: row.payment_method,
       paymentStatus: row.payment_status,
+      paymentTransactionId:
+  row.payment_transaction_id,
+
+paymentSenderNumber:
+  row.payment_sender_number,
       subtotal: Number(row.subtotal),
       deliveryFee: Number(row.delivery_fee),
       discount: Number(row.discount),

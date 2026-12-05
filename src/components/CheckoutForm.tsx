@@ -111,6 +111,8 @@ export function CheckoutForm({
   const [billing, setBilling] = useState<AddressForm>(EMPTY_ADDRESS);
   const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
+  const [transactionId, setTransactionId] = useState("");
+  const [senderNumber, setSenderNumber] = useState("");
   const [billingSame, setBillingSame] = useState(true);
   const [couponText, setCouponText] = useState(initialCoupon);
   const [appliedCoupon, setAppliedCoupon] = useState<AdminCoupon | null>(
@@ -253,6 +255,16 @@ const checkoutMethodKey = checkoutMethods.join(",");
       setError("Sign in to use bKash or Nagad. Guest checkout remains available with Cash on Delivery.");
       return;
     }
+    if (
+  paymentMethod !== "cod" &&
+  !transactionId.trim() &&
+  !senderNumber.trim()
+) {
+  setError(
+    "Please enter a Transaction ID or Sender Number."
+  );
+  return;
+}
     if (!/^(?:\+?880|0)1[3-9]\d{8}$/.test(delivery.phone.trim())) {
       setError("Enter a valid Bangladesh mobile number for delivery.");
       return;
@@ -274,6 +286,8 @@ const checkoutMethodKey = checkoutMethods.join(",");
         credentials: "same-origin",
         body: JSON.stringify({
           email: email.trim(),
+          transactionId,
+          senderNumber,
           deliveryAddress: delivery,
           billingAddress: billingSame ? undefined : billing,
           billingSameAsDelivery: billingSame,
@@ -395,13 +409,35 @@ const checkoutMethodKey = checkoutMethods.join(",");
                       <strong className="block">{PAYMENT_METHOD_LABEL[method]}</strong>
                       <span className="text-sm text-muted">{method === "cod" ? "Pay when your order arrives." : "Manual mock payment; an admin must verify it."}</span>
                       {paymentMethod === method && method !== "cod" && (
+  <div className="mt-3 space-y-3">
+    <input
+      type="text"
+      placeholder="Transaction ID (optional)"
+      value={transactionId}
+      onChange={(e) => setTransactionId(e.target.value)}
+      className="w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm"
+    />
+
+    <input
+      type="text"
+      placeholder="Sender Number (optional)"
+      value={senderNumber}
+      onChange={(e) => setSenderNumber(e.target.value)}
+      className="w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm"
+    />
+
+    <p className="text-xs text-muted">
+      Enter Transaction ID or Sender Number. At least one is required.
+    </p>
+  </div>
+)}
                         <span className="mt-2 block rounded-xl bg-paper-2 px-3 py-2 text-sm">
                           Manual number: <strong className="font-mono">{method === "bkash" ? paymentNumbers.bkashNumber : paymentNumbers.nagadNumber}</strong>
                           <span className="mt-1 block text-xs text-muted">
                             No live gateway is connected. After placing your order, contact support{paymentNumbers.phone ? ` at ${paymentNumbers.phone}` : ""} with your order and transaction IDs; payment stays pending until verified.
                           </span>
                         </span>
-                      )}
+                      
                     </span>
                   </span>
                   {paymentMethod === method && <BadgeCheck className="size-5 shrink-0 text-forest" />}

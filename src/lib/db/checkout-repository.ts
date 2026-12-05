@@ -21,7 +21,11 @@ export interface CreateOrderInput {
   items: Array<{ productId: string; quantity: number }>;
   couponCode: string | null;
   paymentMethod: PaymentMethod;
+
+  transactionId: string | null;
+  senderNumber: string | null;
 }
+
 
 interface CheckoutProductRow {
   id: string;
@@ -151,17 +155,21 @@ export async function createCheckoutOrder(input: CreateOrderInput, session: Cust
     };
 
     await tx`
-      INSERT INTO orders (
-        code,user_id,phone,status,placed_at,delivery_fee,discount,payment_method,courier,ship_to,
-        customer_name,customer_email,delivery_address,billing_address,billing_same_as_delivery,
-        notes,subtotal,total,coupon_code,receipt_token_hash,receipt_expires_at,payment_status
-      ) VALUES (
-        ${code},${customer?.id ?? null},${orderPhone},'pending',now(),${deliveryFee},${discount},
-        ${input.paymentMethod},'TOQAEE Delivery',${tx.json(shipTo)},${input.deliveryAddress.name},
-        ${customer?.email ?? input.customerEmail},${tx.json(deliveryAddressJson)},${tx.json(billingAddressJson)},
-        ${input.billingSameAsDelivery},${input.notes},${subtotal},${total},${couponCode},
-        ${receiptTokenHash},${receiptExpiresAt},'pending'
-      )
+    INSERT INTO orders (
+  code,user_id,phone,status,placed_at,delivery_fee,discount,payment_method,courier,ship_to,
+  customer_name,customer_email,delivery_address,billing_address,billing_same_as_delivery,
+  notes,subtotal,total,coupon_code,receipt_token_hash,receipt_expires_at,payment_status,
+  payment_transaction_id,payment_sender_number
+) VALUES (
+  ${code},${customer?.id ?? null},${orderPhone},'pending',now(),${deliveryFee},${discount},
+  ${input.paymentMethod},'TOQAEE Delivery',${tx.json(shipTo)},${input.deliveryAddress.name},
+  ${customer?.email ?? input.customerEmail},${tx.json(deliveryAddressJson)},${tx.json(billingAddressJson)},
+  ${input.billingSameAsDelivery},${input.notes},${subtotal},${total},${couponCode},
+  ${receiptTokenHash},${receiptExpiresAt},'pending',
+
+  ${input.transactionId},
+  ${input.senderNumber}
+)
     `;
     await tx`
       INSERT INTO payments (id,order_code,provider,status,amount,currency)
@@ -230,7 +238,8 @@ export async function getCheckoutReceipt(token: string) {
   const tokenHash = hashReceiptToken(token);
   const sql = getDb();
   const [order] = await sql`
-    SELECT code,phone,status,placed_at,payment_method,payment_status,payment_reference,courier,customer_name,customer_email,
+    SELECT code,phone,status,placed_at,payment_method,payment_status,payment_reference,courier,customer_name,customer_email,payment_transaction_id,
+payment_sender_number,
       delivery_address,billing_address,billing_same_as_delivery,notes,subtotal,delivery_fee,
       discount,total,coupon_code
     FROM orders
@@ -261,6 +270,11 @@ export async function getCheckoutReceipt(token: string) {
     paymentMethod: order.payment_method as string,
     paymentStatus: order.payment_status as string,
     paymentReference: order.payment_reference as string | null,
+    paymentTransactionId:
+  order.payment_transaction_id as string | null,
+
+paymentSenderNumber:
+  order.payment_sender_number as string | null,
     paymentMessage: providerData?.message
       ?? (order.payment_method === "cod" ? "Pay with Cash on Delivery when your order arrives." : ""),
     courier: order.courier as string,
